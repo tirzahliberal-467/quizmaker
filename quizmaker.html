@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexiQuiz - Online Quiz Maker</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --error: #ef4444;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        /* Navigation Bar */
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            color: var(--primary);
+            background-color: #f1f5f9;
+        }
+
+        .nav-btn.primary-action {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .nav-btn.primary-action:hover {
+            background-color: var(--primary-hover);
+            color: white;
+        }
+
+        .user-badge {
+            font-size: 0.875rem;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Container and Views Layout */
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .view-panel {
+            display: none;
+        }
+
+        .view-panel.active {
+            display: block;
+        }
+
+        /* Utility Components */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 { font-size: 2.25rem; margin-bottom: 1rem; color: var(--text); }
+        h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text); }
+        p { color: var(--text-light); margin-bottom: 1.5rem; }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #e2e8f0; color: var(--text); }
+        .btn-secondary:hover { background-color: #cbd5e1; }
+        .btn-danger { background-color: var(--error); color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            background-color: var(--background);
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--primary);
+            background-color: var(--surface);
+        }
+
+        /* Home Page */
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            border-radius: var(--radius);
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 { font-size: 3rem; color: #1e1b4b; }
+        .hero-buttons { display: flex; gap: 1rem; justify-content: center; }
+
+        /* Quiz Grid / Listing */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .quiz-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .quiz-meta {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        /* Quiz Creation Layout */
+        .question-factory-item {
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .options-builder {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+
+        @media (min-width: 768px) {
+            .options-builder { grid-template-columns: 1fr 1fr; }
+        }
+
+        .option-field {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Quiz Runner Engine */
+        .progress-bar-container {
+            background-color: var(--border);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--secondary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .option-select-btn {
+            width: 100%;
+            text-align: left;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .option-select-btn:hover {
+            border-color: var(--primary);
+            background-color: #f8fafc;
+        }
+
+        .option-select-btn.selected {
+            border-color: var(--primary);
+            background-color: #e0e7ff;
+            color: var(--primary);
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        /* Results / Review Styles */
+        .score-banner {
+            text-align: center;
+            padding: 2rem;
+            background-color: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: var(--radius);
+            color: #166534;
+            margin-bottom: 2rem;
+        }
+
+        .review-item {
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 0;
+        }
+
+        .review-option {
+            padding: 0.5rem 1rem;
+            margin-top: 0.25rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .review-option.correct { background-color: #dcfce7; color: #15803d; font-weight: 600; }
+        .review-option.wrong { background-color: #fee2e2; color: #b91c1c; }
+        .review-option.normal { background-color: #f1f5f9; color: var(--text-light); }
+
+        /* Authentication Box */
+        .auth-box {
+            max-width: 400px;
+            margin: 4rem auto;
+        }
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo" onclick="switchView('home')">💡 FlexiQuiz</div>
+            <nav id="main-nav">
+                <button class="nav-btn" onclick="switchView('home')">Home</button>
+                <button class="nav-btn" onclick="switchView('browse')">Quizzes</button>
+                <button class="nav-btn" onclick="switchView('create')">Create Quiz</button>
+                <button class="nav-btn primary-action" id="auth-nav-btn" onclick="switchView('auth')">Login</button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="view-home" class="view-panel active">
+            <div class="hero">
+                <h1>Test Your Knowledge. <br>Challenge Your Peers.</h1>
+                <p>Create completely custom, responsive multiple-choice quizzes in seconds, or complete community-made assessments instantly.</p>
+                <div class="hero-buttons">
+                    <button class="btn" onclick="switchView('browse')">Take a Quiz</button>
+                    <button class="btn btn-secondary" onclick="switchView('create')">Build a Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-auth" class="view-panel">
+            <div class="card auth-box">
+                <h2 id="auth-title">Account Login</h2>
+                <form id="auth-form" onsubmit="handleAuth(event)">
+                    <div class="form-group">
+                        <label for="auth-username">Username</label>
+                        <input type="text" id="auth-username" required placeholder="Enter any username">
+                    </div>
+                    <div class="form-group">
+                        <label for="auth-password">Password</label>
+                        <input type="password" id="auth-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;" id="auth-submit-btn">Login</button>
+                </form>
+                <div class="auth-toggle" id="auth-toggle-mode" onclick="toggleAuthMode()">Don't have an account? Register here</div>
+            </div>
+        </section>
+
+        <section id="view-browse" class="view-panel">
+            <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 1.5rem;">
+                <h2>Available Quizzes</h2>
+                <button class="btn btn-secondary" onclick="switchView('create')">+ New Quiz</button>
+            </div>
+            <div class="quiz-grid" id="quiz-list-container">
+                </div>
+        </section>
+
+        <section id="view-create" class="view-panel">
+            <div class="card">
+                <h2>Create a New Quiz</h2>
+                <p>Build custom assessment items. Ensure you select the appropriate correct answer configurations before publishing.</p>
+                
+                <form id="quiz-creator-form" onsubmit="saveCustomQuiz(event)">
+                    <div class="form-group">
+                        <label for="quiz-title">Quiz Title</label>
+                        <input type="text" id="quiz-title" required placeholder="e.g., General Astronomy, JavaScript Basics">
+                    </div>
+                    <div class="form-group">
+                        <label for="quiz-category">Category / Topic Descriptor</label>
+                        <input type="text" id="quiz-category" required placeholder="e.g., Science, Technology, History">
+                    </div>
+
+                    <hr style="margin: 2rem 0; border: 0; border-top: 1px solid var(--border);">
+                    <h3>Questions Definition</h3>
+                    <div id="questions-factory-container">
+                        </div>
+
+                    <button type="button" class="btn btn-secondary" style="margin-bottom: 2rem;" onclick="addQuestionBlock()">+ Add Question</button>
+                    
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn btn-secondary" onclick="switchView('browse')">Cancel</button>
+                        <button type="submit" class="btn">Publish Quiz</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-play" class="view-panel">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span id="play-quiz-title" style="font-weight: 700; color: var(--primary);">Quiz Title</span>
+                    <span id="play-progress-text" style="font-weight: 500; color: var(--text-light);">Question 1 of 5</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="play-progress-bar"></div>
+                </div>
+
+                <div id="play-question-box">
+                    <h2 id="play-question-text" style="margin-bottom: 1.5rem;">Question wording?</h2>
+                    <div id="play-options-container">
+                        </div>
+                </div>
+
+                <div class="quiz-controls">
+                    <button class="btn btn-secondary" id="btn-play-prev" onclick="navigateQuestion(-1)">Previous</button>
+                    <button class="btn" id="btn-play-next" onclick="navigateQuestion(1)">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-results" class="view-panel">
+            <div class="card">
+                <div class="score-banner">
+                    <h1 id="results-score-pct">100%</h1>
+                    <p id="results-score-raw" style="margin-bottom: 0; font-weight: 600;">You scored 5 out of 5 items correctly.</p>
+                </div>
+
+                <h2>Review Answers</h2>
+                <div id="results-review-container">
+                    </div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                    <button class="btn" onclick="switchView('browse')">Browse Other Quizzes</button>
+                    <button class="btn btn-secondary" id="btn-retry-quiz">Retry This Quiz</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Default Global Mock Repositories
+        let quizzes = [
+            {
+                id: "q-default-1",
+                title: "Web Standards & Basics",
+                category: "Technology",
+                author: "System Engine",
+                questions: [
+                    {
+                        question: "Which HTML5 element serves as the standard programmatic rendering surface for dynamic bitmap graphics?",
+                        options: ["<picture>", "<canvas>", "<svg>", "<graphics>"],
+                        correct: 1
+                    },
+                    {
+                        question: "What state scope does standard local storage persist data under across runtime sessions?",
+                        options: ["Session runtime only", "Indefinite persistence until cache cleared", "Exactly 24 hours lifecycle expiration", "Variable depending on tab closure status"],
+                        correct: 1
+                    },
+                    {
+                        question: "Which CSS layout engine is natively architected for rigid multi-dimensional row and column structural grids?",
+                        options: ["Flexbox", "Floats rendering configuration", "CSS Grid Layout", "Absolute positioning tables"],
+                        correct: 2
+                    }
+                ]
+            }
+        ];
+
+        let currentUser = null;
+        let isLoginMode = true;
+
+        // Runner Core Tracking Variables
+        let activeQuizInstance = null;
+        let activeQuestionIndex = 0;
+        let userSelectedAnswers = []; // Sparse matching index matrix tracking user selections
+
+        // Document Initialization hook
+        document.addEventListener("DOMContentLoaded", () => {
+            renderQuizListing();
+            addQuestionBlock(); // Provide first placeholder template in factory
+        });
+
+        // View Management Router Matrix
+        function switchView(viewName) {
+            document.querySelectorAll('.view-panel').forEach(view => view.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+            const TargetPanel = document.getElementById(`view-${viewName}`);
+            if (TargetPanel) TargetPanel.classList.add('active');
+
+            // Set active marker tracking on navigation controls where applicable
+            const activeNavButton = Array.from(document.querySelectorAll('.nav-btn')).find(btn => 
+                btn.textContent.toLowerCase() === viewName.toLowerCase() || 
+                (viewName === 'browse' && btn.textContent === 'Quizzes')
+            );
+            if (activeNavButton) activeNavButton.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Authentication Core Management Logic
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').textContent = isLoginMode ? "Account Login" : "User Registration";
+            document.getElementById('auth-submit-btn').textContent = isLoginMode ? "Login" : "Register Profile";
+            document.getElementById('auth-toggle-mode').textContent = isLoginMode ? "Don't have an account? Register here" : "Already registered? Login here";
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('auth-username').value.trim();
+            if(!usernameInput) return;
+
+            currentUser = usernameInput;
+            
+            // Dynamic Header Updates
+            const authBtn = document.getElementById('auth-nav-btn');
+            authBtn.className = "user-badge";
+            authBtn.onclick = null;
+            authBtn.textContent = `👤 ${currentUser}`;
+
+            alert(`Successfully authenticated as: ${currentUser}`);
+            document.getElementById('auth-form').reset();
+            switchView('home');
+        }
+
+        // Quiz Builder Dynamic Layout Component Factory
+        function addQuestionBlock() {
+            const container = document.getElementById('questions-factory-container');
+            const targetIndex = container.children.length;
+            
+            const questionBlock = document.createElement('div');
+            questionBlock.className = "question-factory-item";
+            questionBlock.innerHTML = `
+                <div class="form-group">
+                    <label>Question #${targetIndex + 1} Prompt Text</label>
+                    <input type="text" class="q-factory-text" required placeholder="Specify assessment question string prompt...">
+                </div>
+                <div class="options-builder">
+                    <div class="option-field">
+                        <span>A</span>
+                        <input type="text" class="q-factory-opt-0" required placeholder="Option Choice A">
+                    </div>
+                    <div class="option-field">
+                        <span>B</span>
+                        <input type="text" class="q-factory-opt-1" required placeholder="Option Choice B">
+                    </div>
+                    <div class="option-field">
+                        <span>C</span>
+                        <input type="text" class="q-factory-opt-2" required placeholder="Option Choice C">
+                    </div>
+                    <div class="option-field">
+                        <span>D</span>
+                        <input type="text" class="q-factory-opt-3" required placeholder="Option Choice D">
+                    </div>
+                </div>
+                <div class="form-group" style="max-width: 300px;">
+                    <label>Correct Answer Definition</label>
+                    <select class="q-factory-correct">
+                        <option value="0">Option Choice A</option>
+                        <option value="1">Option Choice B</option>
+                        <option value="2">Option Choice C</option>
+                        <option value="3">Option Choice D</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size:0.85rem;" onclick="this.parentElement.remove(); reindexQuestionBlocks();">Delete Item</button>
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);">
+            `;
+            container.appendChild(questionBlock);
+        }
+
+        function reindexQuestionBlocks() {
+            const container = document.getElementById('questions-factory-container');
+            Array.from(container.children).forEach((block, idx) => {
+                block.querySelector('label').textContent = `Question #${idx + 1} Prompt Text`;
+            });
+        }
+
+        function saveCustomQuiz(e) {
+            e.preventDefault();
+            const title = document.getElementById('quiz-title').value.trim();
+            const category = document.getElementById('quiz-category').value.trim();
+            const blocks = document.querySelectorAll('.question-factory-item');
+
+            if(blocks.length === 0) {
+                alert("Please add at least one question before publishing the quiz.");
+                return;
+            }
+
+            const structuredQuestions = [];
+            blocks.forEach(block => {
+                const text = block.querySelector('.q-factory-text').value.trim();
+                const opt0 = block.querySelector('.q-factory-opt-0').value.trim();
+                const opt1 = block.querySelector('.q-factory-opt-1').value.trim();
+                const opt2 = block.querySelector('.q-factory-opt-2').value.trim();
+                const opt3 = block.querySelector('.q-factory-opt-3').value.trim();
+                const correctVal = parseInt(block.querySelector('.q-factory-correct').value);
+
+                structuredQuestions.push({
+                    question: text,
+                    options: [opt0, opt1, opt2, opt3],
+                    correct: correctVal
+                });
+            });
+
+            const newQuiz = {
+                id: "q-" + Date.now(),
+                title: title,
+                category: category,
+                author: currentUser || "Anonymous Creator",
+                questions: structuredQuestions
+            };
+
+            quizzes.push(newQuiz);
+            document.getElementById('quiz-creator-form').reset();
+            
+            // Clean interface factory array
+            const container = document.getElementById('questions-factory-container');
+            container.innerHTML = "";
+            addQuestionBlock();
+
+            renderQuizListing();
+            switchView('browse');
+        }
+
+        // Render Cards Matrix Listing System
+        function renderQuizListing() {
+            const container = document.getElementById('quiz-list-container');
+            container.innerHTML = "";
+
+            quizzes.forEach(quiz => {
+                const card = document.createElement('div');
+                card.className = "quiz-card";
+                card.innerHTML = `
+                    <div>
+                        <span style="font-size: 0.75rem; text-transform: uppercase; font-weight:700; color:var(--secondary); tracking-wider:0.05em;">${quiz.category}</span>
+                        <h3 style="margin: 0.25rem 0 0.5rem 0; font-size: 1.25rem;">${quiz.title}</h3>
+                        <div class="quiz-meta">
+                            <span>Questions Count: ${quiz.questions.length}</span><br>
+                            <span>Author Profile: ${quiz.author}</span>
+                        </div>
+                    </div>
+                    <button class="btn" style="width: 100%;" onclick="initializeQuizRunning('${quiz.id}')">Start Assessment</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Quiz Execution Assessment Engine Logic
+        function initializeQuizRunning(quizId) {
+            const match = quizzes.find(q => q.id === quizId);
+            if (!match) return;
+
+            activeQuizInstance = match;
+            activeQuestionIndex = 0;
+            userSelectedAnswers = new Array(match.questions.length).fill(null);
+
+            // Interface Initialization setups
+            document.getElementById('play-quiz-title').textContent = activeQuizInstance.title;
+            document.getElementById('btn-retry-quiz').onclick = () => initializeQuizRunning(quizId);
+            
+            renderPlayQuestion();
+            switchView('play');
+        }
+
+        function renderPlayQuestion() {
+            const totalQuestions = activeQuizInstance.questions.length;
+            const currentQuestionObj = activeQuizInstance.questions[activeQuestionIndex];
+
+            // Progress Rendering updates
+            document.getElementById('play-progress-text').textContent = `Question ${activeQuestionIndex + 1} of ${totalQuestions}`;
+            const progressionPercentage = ((activeQuestionIndex + 1) / totalQuestions) * 100;
+            document.getElementById('play-progress-bar').style.width = `${progressionPercentage}%`;
+
+            // Question text injections
+            document.getElementById('play-question-text').textContent = currentQuestionObj.question;
+
+            // Option lists instantiation rendering engine loops
+            const optionsContainer = document.getElementById('play-options-container');
+            optionsContainer.innerHTML = "";
+
+            currentQuestionObj.options.forEach((optStr, idx) => {
+                const optBtn = document.createElement('button');
+                optBtn.className = "option-select-btn";
+                if(userSelectedAnswers[activeQuestionIndex] === idx) {
+                    optBtn.classList.add('selected');
+                }
+                optBtn.textContent = optStr;
+                optBtn.onclick = () => selectPlayOption(idx);
+                optionsContainer.appendChild(optBtn);
+            });
+
+            // Control standard buttons display parameters matrix
+            document.getElementById('btn-play-prev').style.visibility = activeQuestionIndex === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-play-next').textContent = (activeQuestionIndex === totalQuestions - 1) ? "Finish & Submit" : "Next Question";
+        }
+
+        function selectPlayOption(selectedIdx) {
+            userSelectedAnswers[activeQuestionIndex] = selectedIdx;
+            
+            // Repaint option selection highlight changes
+            const buttons = document.querySelectorAll('#play-options-container .option-select-btn');
+            buttons.forEach((btn, idx) => {
+                if(idx === selectedIdx) btn.classList.add('selected');
+                else btn.classList.remove('selected');
+            });
+        }
+
+        function navigateQuestion(direction) {
+            // Choice validation block condition maps
+            if(direction === 1 && userSelectedAnswers[activeQuestionIndex] === null) {
+                alert("Please make a selection choice before moving forward.");
+                return;
+            }
+
+            activeQuestionIndex += direction;
+
+            if (activeQuestionIndex < 0) {
+                activeQuestionIndex = 0;
+            } else if (activeQuestionIndex >= activeQuizInstance.questions.length) {
+                evaluateAndRenderResults();
+            } else {
+                renderPlayQuestion();
+            }
+        }
+
+        // Metrics Engine & Compilation Evaluation Logic
+        function evaluateAndRenderResults() {
+            const totalQuestions = activeQuizInstance.questions.length;
+            let correctCount = 0;
+
+            const reviewContainer = document.getElementById('results-review-container');
+            reviewContainer.innerHTML = "";
+
+            activeQuizInstance.questions.forEach((qObj, qIdx) => {
+                const userAns = userSelectedAnswers[qIdx];
+                const isCorrect = (userAns === qObj.correct);
+                if (isCorrect) correctCount++;
+
+                const itemReview = document.createElement('div');
+                itemReview.className = "review-item";
+                itemReview.innerHTML = `
+                    <h4 style="margin-bottom:0.5rem;">${qIdx + 1}. ${qObj.question}</h4>
+                    <div id="review-options-block-${qIdx}"></div>
+                `;
+                reviewContainer.appendChild(itemReview);
+
+                const optionsBlock = document.getElementById(`review-options-block-${qIdx}`);
+                qObj.options.forEach((optText, oIdx) => {
+                    const optDiv = document.createElement('div');
+                    optDiv.className = "review-option ";
+                    
+                    if (oIdx === qObj.correct) {
+                        optDiv.className += "correct";
+                        optDiv.textContent = `✓ ${optText} (Correct Answer)`;
+                    } else if (oIdx === userAns && !isCorrect) {
+                        optDiv.className += "wrong";
+                        optDiv.textContent = `✗ ${optText} (Your Choice)`;
+                    } else {
+                        optDiv.className += "normal";
+                        optDiv.textContent = optText;
+                    }
+                    optionsBlock.appendChild(optDiv);
+                });
+            });
+
+            // Set finalized summary calculations statistics panels
+            const calculatedPercentage = Math.round((correctCount / totalQuestions) * 100);
+            document.getElementById('results-score-pct').textContent = `${calculatedPercentage}%`;
+            document.getElementById('results-score-raw').textContent = `You scored ${correctCount} out of ${totalQuestions} items correctly.`;
+
+            switchView('results');
+        }
+    </script>
+</body>
+</html>
